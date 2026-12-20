@@ -1,18 +1,63 @@
-# Golden Hour Emergency Response System
-> **Theme 03: Emergency Care that Saves Crash Victims** — *Road Safety Hackathon 2027*
+# Crash2Care — Golden Hour Emergency Response System
+**Road Safety Hackathon 2027 | Theme 03: Emergency Care that Saves Crash Victims**
 
-An automated crash-to-hospital response platform that detects severe impacts, dispatches the nearest 108/trauma control room (even without mobile data), enables one-tap bystander triage in any browser, and prepares Emergency Rooms in real time.
+An end-to-end automated crash detection, ambulance dispatch, bystander triage, and hospital readiness platform connecting a **native Android APK**, a **FastAPI backend on Render**, and a **React web portal on Vercel** around a single **11-field Master API Contract**.
+
+- **GitHub Repository:** https://github.com/Nikkuvats05/Road-Safty
+- **Live Web App (Portal):** https://crash2care.vercel.app/
+- **Live Backend API:** https://road-safty-hack.onrender.com
+- **Interactive API Docs (Swagger):** https://road-safty-hack.onrender.com/docs
+- **Demo Video Link (≤ 2 min):** `[ADD_DEMO_VIDEO_LINK_HERE]`
+- **PPT / Pitch Deck Link (≤ 10 slides):** `[ADD_PPT_LINK_HERE]`
 
 ---
 
-## 1. The Problem & Root Causes
+## Table of Contents
+1. [Theme, Problem & Root Causes](#1-theme-problem--root-causes)
+2. [Solution Overview & End-to-End Architecture](#2-solution-overview--end-to-end-architecture)
+3. [Master API Contract & Endpoints](#3-master-api-contract--endpoints)
+4. [How to Use & Test the Application](#4-how-to-use--test-the-application)
+5. [How to Install the Android APK](#5-how-to-install-the-android-apk)
+6. [Local Setup, Environment Variables & Deployment](#6-local-setup-environment-variables--deployment)
+7. [Routing, SMS, Live GPS & Security Notes](#7-routing-sms-live-gps--security-notes)
+8. [Repository Structure](#8-repository-structure)
+9. [Components & Cost Breakdown](#9-components--cost-breakdown)
+10. [Results, Testing & Honest Limitations](#10-results-testing--honest-limitations)
+11. [Demo Video & Pitch Deck Guide](#11-demo-video--pitch-deck-guide)
+12. [Team Members & Contributions](#12-team-members--contributions)
 
-In 2024, road crash severity in India reached **36.3 deaths per 100 accidents**, up from **21.6 in 2005**. Crashes are not just happening—they are becoming deadlier because of four specific breakdowns during the **golden hour**:
+---
 
-1. **Detection & Reporting Delay:** Unconscious or trapped victims cannot dial **108**, and bystanders often panic or cannot communicate exact GPS coordinates on highways and rural roads.
-2. **Data Blackouts:** In low-connectivity zones, app-based alerts fail silently when mobile data drops—even when basic cellular voice/SMS signal is still available.
-3. **Blind Ambulance Dispatch:** Control rooms receive incomplete information (unknown victim count, injury severity, or vehicle type) and ambulances lack automated, fastest-route dispatch links.
-4. **Unprepared ERs & Referral Friction:** Hospitals rarely receive advance warning or injury context before an ambulance arrives, delaying trauma readiness and inter-hospital referrals.
+## 1. Theme, Problem & Root Causes
+
+- **Theme:** Theme 03 — Emergency Care that Saves Crash Victims.
+- **Target Road Users:** Two-wheeler riders, car occupants, commercial truck drivers, and pedestrians—especially on rural roads and highways.
+- **Problem Statement:** Road crash severity in India has risen sharply (36.3 deaths per 100 accidents in 2024). During the golden hour, victims are frequently unconscious or trapped and cannot call `108`, mobile data drops in dead zones, ambulances are dispatched without live routing context, and Emergency Rooms receive zero advance warning.
+- **Root Causes & How Crash2Care Fixes Them:**
+  - *Reporting delay:* Background impact detection + lock-screen wake-up + 20-second cancelable alarm (**I AM SAFE**).
+  - *Data blackouts:* Online `POST /crash/alert` dispatch with automatic fallback to **native offline cellular SMS**.
+  - *Blind dispatch:* Haversine nearest-station lookup + OSRM / Google Maps routing + clickable Google Maps navigation links.
+  - *Unprepared ERs:* Zero-install bystander triage, ER doctor Accept/Refer actions, and a 3-second polling hospital dashboard.
+
+---
+
+## 2. Solution Overview & End-to-End Architecture
+
+```text
+[Android APK: Sensors + GPS + 20s Alarm]
+       │
+       ├── Online (Data / Wi-Fi) ──► POST /crash/alert ──► [FastAPI Backend (Render)]
+       │                                                       ├── Haversine Nearest Control Room
+       └── Offline (SIM Only) ───► Native SMS (108 / ICE)    ├── OSRM / Google Maps Route & ETA
+                                                               ├── SMS Dispatch (Twilio / TextBee / Mock)
+                                                               └── SQLite WAL + dispatches log
+                                                                       │
+                        ┌──────────────────────────────────────────────┴──────────────────────────────────────────────┐
+                        ▼                                                                                             ▼
+       [Bystander Triage & ER Doctor UI]                                                             [Hospital Alert Dashboard]
+       • PATCH /crash/{crash_id}/triage                                                              • Polls GET /crashes every 3s
+       • PATCH /crash/{crash_id}/status                                                              • KPIs, filters & map links
+
 
 ### How Our System Fixes Each Cause
 
@@ -24,52 +69,3 @@ In 2024, road crash severity in India reached **36.3 deaths per 100 accidents**,
 | Missing scene context & ER delays | Zero-install **mobile web triage form** for bystanders (`PATCH /crash/{crash_id}/triage`), **ER doctor accept/refer UI** (`PATCH /crash/{crash_id}/status`), and a **real-time hospital dashboard** polling every 3 seconds. |
 
 **Target Road Users:** Two-wheeler riders, car occupants, commercial truck drivers, and pedestrians—especially on rural roads and highways.
-
----
-
-## 2. System Architecture & End-to-End Flow
-
-All four components communicate through one strict **Master API Contract** (11 exact fields) so the mobile app, backend, triage web app, and hospital dashboard stay synchronized.
-
-```text
-[1. IMPACT DETECTION — Android App]
-    Accelerometer (~3.5G) + Gyroscope (4.0 rad/s) + GPS Speed Drop (15 km/h)
-            │
-            ▼
-[2. 20-SECOND CANCELATION TIMER]
-    Loud alarm + "I am Safe" button
-    • Tapped      ──► Alert canceled, sensor flag resets
-    • Not tapped  ──► Dispatch alert
-            │
-            ├── Online (Wi-Fi / Mobile Data) ──► POST /crash/alert (60s OkHttp timeout)
-            └── Offline (No Data, SIM active) ─► Native plain-text SMS to 108 & ICE contacts
-            │
-            ▼
-[3. DISPATCH, ROUTING & STORAGE — FastAPI Backend (Render)]
-    • asyncio.Lock() writes crash record to SQLite (WAL mode)
-    • Selects nearest ambulance station via Haversine distance
-    • Computes fastest route via OSRM (or Google Maps Directions API with live traffic)
-    • Logs station ID, ETA, Google Maps URL & SMS body in `dispatches` table
-    • Triggers background SMS task (Twilio live or safe Mock SMS mode)
-    • Returns HTTP 201: {"crash": ..., "dispatch": ...}
-            │
-            ├───────────────────────────────────────────┐
-            ▼                                           ▼
-[4. BYSTANDER TRIAGE — Web App]             [6. HOSPITAL ALERT DASHBOARD]
-    No app download; mobile-first UI            Desktop UI polls GET /crashes every 3s
-    • Victim count: 1 / 2 / 3+                  • Live severity icons & victim count
-    • Severity: bleeding / unconscious /        • Vehicle type & hospital status
-      trapped / minor                           • Verified with 50+ concurrent crash
-    • Vehicle: two_wheeler / car / truck /        synthetic load test
-      pedestrian + optional photo_url
-    • Calls PATCH /crash/{crash_id}/triage
-            │
-            ▼
-[5. ER DOCTOR REFERRAL — Web App]
-    • Reviews case & optional photo_url
-    • Taps "Accept" or "Refer to Major Hospital" (+ referral_hospital_id)
-    • Calls PATCH /crash/{crash_id}/status
-    .
-    .
-    .
-    
