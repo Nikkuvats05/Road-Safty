@@ -7,8 +7,7 @@ An end-to-end automated crash detection, ambulance dispatch, bystander triage, a
 - **Live Web App (Portal):** https://crash2care.vercel.app/
 - **Live Backend API:** https://road-safty-hack.onrender.com
 - **Interactive API Docs (Swagger):** https://road-safty-hack.onrender.com/docs
-- **Demo Video Link (≤ 2 min):** `[ADD_DEMO_VIDEO_LINK_HERE]`
-- **PPT / Pitch Deck Link (≤ 10 slides):** https://docs.google.com/presentation/d/1WimLzB-WyYJpI6lbtrioqBqQJJn1as6A/edit?usp=sharing&ouid=116966725240831028394&rtpof=true&sd=true
+- **PPT / Pitch Deck Link (≤ 10 slides):** https://drive.google.com/file/d/1ZUw0yl1lb3S_mzPSR9IW47BPcPbAYMiQ/view?usp=sharing
 
 ---
 
