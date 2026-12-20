@@ -8,6 +8,7 @@ An end-to-end automated crash detection, ambulance dispatch, bystander triage, a
 - **Live Backend API:** https://road-safty-hack.onrender.com
 - **Interactive API Docs (Swagger):** https://road-safty-hack.onrender.com/docs
 - **PPT / Pitch Deck Link (≤ 10 slides):** https://drive.google.com/file/d/1ZUw0yl1lb3S_mzPSR9IW47BPcPbAYMiQ/view?usp=sharing
+- **Video Link:** https://drive.google.com/file/d/1f4CQbcAUoMbH1GgRggneIY-8l28mtx5R/view?usp=drivesdk
 
 ---
 
