@@ -6,9 +6,9 @@ from datetime import datetime, timezone
 import httpx
 
 BASE_URL = "https://road-safty-hack.onrender.com"  # Replace with deployed backend URL
-TOTAL_CRASHES = 60                  # Simulates 50+ simultaneous crashes
+TOTAL_CRASHES = 60                  # Simulates 50+ simultaneous crashes here
 
-INJURY_SEVERITIES = ["bleeding", "unconscious", "trapped", "minor"]
+INJURY_SEVERITIES = ["bleeding", "unconscious", "trapped", "minor"] 
 VEHICLE_TYPES = ["two_wheeler", "car", "truck", "pedestrian"]
 HOSPITAL_STATUSES = ["pending", "accepted", "referred"]
 
