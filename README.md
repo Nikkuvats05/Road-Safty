@@ -60,6 +60,7 @@ An end-to-end automated crash detection, ambulance dispatch, bystander triage, a
 
 
 ### How Our System Fixes Each Cause
+....................................
 
 | Root Cause | Our Engineering Solution |
 | :--- | :--- |
